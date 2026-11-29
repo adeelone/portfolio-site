@@ -8,7 +8,8 @@
   ],
   "title": "Computer science junior at UTEP and former Google STEP intern, building backend, distributed systems, and AI/ML projects.",
   "subtitle": "Recruiting for Summer 2027 software engineering internships, plus fall and spring co-ops. Open to relocating anywhere.",
-  "current_status": "This fall I'm a Research Technical Specialist with MinerSpark, Technical Officer for ColorStack at UTEP, a GDG on Campus mentor, a Civic Engagement Organizing Fellow, and part of the Code2Career Fall 2026 cohort.",
+  "last_updated": "2026-11-28",
+  "current_status": "This fall I'm a Library Web and Data Intern at the UTEP Library, a Research Technical Specialist with MinerSpark, Technical Officer for ColorStack at UTEP, a GDG on Campus mentor, and part of the Code2Career Fall 2026 cohort.",
   "availability": "Based in El Paso, open to relocating anywhere for the right role, and usually easiest to reach by email or LinkedIn.",
   "semester_focus": "Right now I'm taking Database Systems, Operating Systems, Parallel Computing, Programming Language Concepts, and Probability and Statistics while recruiting for Summer 2027.",
   "phone": "(915) 240-7882",
@@ -87,7 +88,9 @@
       "2025 Hispanic Scholarship Fund Scholar"
     ],
     "recognition": [
-      { "date": "Nov 2026", "title": "Aspen Ideas: Rising Generations", "detail": "Selected as one of 350 young leaders for the Aspen Institute's Rising Generations program at Crystal Bridges in Bentonville, Arkansas." },
+      { "date": "Mar 2027", "title": "WiCyS 2027 Conference", "detail": "Accepted to the Women in Cybersecurity 2027 conference in Denver with a student scholarship." },
+      { "date": "Fall 2026", "title": "CodePath WEB101 with Honors", "detail": "Completed CodePath's Intro to Web Development and earned the course certificate with Honors, building a research fair site in HTML, CSS, and JavaScript." },
+      { "date": "Nov 2026", "title": "Aspen Ideas: Rising Generations", "detail": "Selected as one of 350 young leaders and attended the Aspen Institute's four-day Rising Generations program on civil dialogue at Crystal Bridges in Bentonville, Arkansas." },
       { "date": "Fall 2026", "title": "Code2Career Fall 2026 Cohort", "detail": "Ten-week software engineering mentorship with weekly one-on-one pair programming alongside a Google software engineer." },
       { "date": "Aug 2026", "title": "Lowe's x HSF Retail Immersion Program", "detail": "Selected for a national HSF Scholar cohort for a three-day corporate immersion with Lowe's teams in Charlotte, North Carolina." },
       { "date": "Aug 2026", "title": "ElevenLabs Campus Ambassador", "detail": "Selected to represent ElevenLabs at UTEP." },
@@ -133,13 +136,13 @@
       "company": "ColorStack, UTEP Chapter",
       "title": "Technical Officer",
       "dates": "Aug 2025 - Present",
-      "context": "Run technical programming for underrepresented CS students, from hands-on workshops to tech events. Since September 2026 I also serve as the chapter's Social Media Manager, running its LinkedIn and Instagram."
+      "context": "Run technical programming for underrepresented CS students, from hands-on workshops to tech events. Moved up from Social Media Manager to Technical Officer in September 2026."
     },
     {
       "company": "Google Developer Groups on Campus, UTEP",
       "title": "Mentor",
       "dates": "Feb 2025 - Present",
-      "context": "Mentored 3+ underclassmen across two mentorship cohorts, guiding project planning and interview prep."
+      "context": "Mentor in the GDG on Campus UTEP mentorship program for the 2025-26 and 2026-27 cohorts, guiding underclassmen through project planning, ATS-friendly resumes, and interview prep."
     },
     {
       "company": "SHPE // MAES at UTEP",
@@ -156,6 +159,18 @@
   ],
   "experience": [
     {
+      "company": "UTEP University Library",
+      "title": "Library Web and Data Intern",
+      "dates": "Oct 2026 - Present",
+      "location": "El Paso, TX - On campus",
+      "context": "Part-time web and data work for the UTEP Library, building tools that students and staff use.",
+      "bullets": [
+        "Building a library-hosted flipbook viewer to replace the library's third-party document publishing service.",
+        "Work on library metadata and data tasks, including MARC21 training and documentation."
+      ],
+      "tags": ["Web Development", "Data", "Library Technology", "Documentation"]
+    },
+    {
       "company": "MinerSpark at UTEP",
       "title": "Research Technical Specialist",
       "dates": "Sep 2026 - Present",
@@ -170,11 +185,11 @@
     {
       "company": "The Cornerstone Project",
       "title": "Civic Engagement Organizing Fellow",
-      "dates": "Sep 2026 - Present",
+      "dates": "Sep 2026 - Nov 2026",
       "location": "El Paso, TX - UTEP",
-      "context": "Part-time, on-campus nonpartisan voter registration and civic-engagement outreach.",
+      "context": "Part-time, nonpartisan voter registration and civic-engagement outreach. Fellowship completed in November 2026.",
       "bullets": [
-        "Organize nonpartisan voter registration and civic outreach on the UTEP campus as part of a statewide organizing initiative."
+        "Registered voters at UTEP, EPCC, and community events across El Paso, then followed up after the Texas deadline to ask people directly whether they planned to vote."
       ],
       "tags": ["Civic Engagement", "Campus Outreach", "Communication", "Organizing"]
     },

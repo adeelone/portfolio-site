@@ -86,11 +86,11 @@ async function renderApp(pathname, origin, preloaded = {}) {
 }
 
 async function sitemap(req) {
-  const [projects, posts] = await Promise.all([readJson(projectsPath), loadPosts(postsDir)]);
+  const [projects, posts, profile] = await Promise.all([readJson(projectsPath), loadPosts(postsDir), readJson(profilePath)]);
   const origin = siteOrigin(req);
   const day = (value) => (value ? String(value).slice(0, 10) : "");
   const entries = [
-    ...["/", "/shpe", "/work", "/jobs", "/education", "/about", "/contact"].map((item) => [item, ""]),
+    ...["/", "/shpe", "/work", "/jobs", "/education", "/about", "/contact"].map((item) => [item, day(profile.last_updated)]),
     ...(posts.length ? [["/writing", posts[0].date]] : []),
     ...posts.map((post) => [`/writing/${post.slug}`, post.date]),
     ...publicRepos(projects.repos).filter((project) => project.slug).map((project) => [`/projects/${project.slug}`, day(project.pushed_at)])

@@ -64,7 +64,7 @@
     "Combines resume intelligence, search workflows, and AI-assisted triage in one place."
   ],
   "cohortcove": [
-    "Shipped a full-stack campus events platform in 8.7K+ lines with verified sign-up, search, RSVPs, waitlists, and moderation.",
-    "Prevented overbooking with Postgres row locks, proven by a test that fires 20 concurrent RSVPs at a 1-seat event and confirms exactly one, plus 26 Vitest and Playwright tests against a real database with axe accessibility scans."
+    "Shipped a full-stack campus events platform in 14K+ lines of TypeScript with verified sign-up, search, RSVPs, waitlists, and moderation.",
+    "Prevented overbooking with Postgres row locks, proven by a test that fires 20 concurrent RSVPs at a 1-seat event and confirms exactly one, plus 56 Vitest and Playwright tests against a real Postgres database, including axe accessibility scans."
   ]
 }
