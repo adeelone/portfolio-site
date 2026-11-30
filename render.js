@@ -295,7 +295,7 @@ function structuredDataForPath(pathname, origin, profile, meta) {
     description: meta.description,
     author: { "@id": person["@id"] }
   };
-  if (profile.last_updated && ["ProfilePage", "CollectionPage"].includes(page["@type"])) page.dateModified = profile.last_updated;
+  if (profile.last_updated && ["ProfilePage", "CollectionPage"].includes(page["@type"])) page.dateModified = /^\d{4}-\d{2}-\d{2}$/.test(profile.last_updated) ? `${profile.last_updated}T00:00:00-07:00` : profile.last_updated;
   if (meta.project) {
     page.codeRepository = meta.project.url || undefined;
     page.programmingLanguage = technologies(meta.project, 12);
