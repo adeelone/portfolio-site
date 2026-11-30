@@ -270,3 +270,30 @@ p.affiliations, .page-lead p.affiliations { color: var(--rust); font: 700 .78rem
 @media (max-width: 540px) { .post-body pre { padding: .9rem; margin-left: -.25rem; margin-right: -.25rem; } }
 .post-footer { border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1.5rem; color: var(--muted); }
 .post-footer p:last-child { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+
+/* ---- Refresh (Nov 2026): calmer rhythm, clearer interaction states ---- */
+::selection { background: color-mix(in srgb, var(--blue) 22%, transparent); }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+.site-header { position: sticky; top: 0; z-index: 15; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); height: 76px; }
+#nav a { transition: color .15s ease, border-color .15s ease; }
+#nav a:not([aria-current]):hover { border-color: color-mix(in srgb, var(--blue) 45%, transparent); }
+.hero { min-height: 0; padding: 4rem 0 4.5rem; }
+.hero h1 { font-size: clamp(3.6rem, 9vw, 7.6rem); }
+.portrait img { box-shadow: 14px 14px 0 color-mix(in srgb, var(--blue) 14%, transparent); }
+.button { transition: background .15s ease, border-color .15s ease, transform .15s ease; }
+.button:hover { transform: translateY(-1px); }
+.text-link { transition: color .15s ease; }
+.text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.project-row { transition: background .18s ease; }
+.project-row.compact:hover, .project-row.featured:hover { background: color-mix(in srgb, var(--blue) 3.5%, transparent); }
+.project-media img { transition: transform .35s ease; }
+.project-row:hover .project-media img { transform: scale(1.03); }
+.project-media { overflow: hidden; }
+.contact-callout { border-color: var(--ink); }
+.site-footer { margin-top: 2rem; }
+:focus-visible { outline-offset: 3px; border-radius: 2px; }
+@media (max-width: 850px) { .site-header { height: 68px; } }
+@media (prefers-reduced-motion: reduce) { .button:hover { transform: none; } .project-row:hover .project-media img { transform: none; } }
+@media (prefers-color-scheme: dark) { :root { --paper:#12161b; --ink:#eceae3; --muted:#a2a9b1; --blue:#6fa8ff; --rust:#ff8d6e; --line:#2f353c; --soft:#1a1f25; } .button, .resume-switcher button.active { color:#0b1118; } .button:hover { color:#fff; } .education-note { background:#0d1c2f; } .resume-dialog { background: var(--paper); } .tech-line span { background: color-mix(in srgb, var(--blue) 10%, transparent); } }
