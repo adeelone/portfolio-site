@@ -236,7 +236,8 @@ test("serves a phone-first convention card with one-tap actions", async () => {
     if (project.url) assert.match(html, codeLink, `${slug} code link`); else assert.doesNotMatch(html, codeLink, `${slug} is private`);
   }
   assert.match(html, /First-generation college student/);
-  assert.match(await (await fetch(`${origin}/sitemap.xml`)).text(), /<loc>http:\/\/127\.0\.0\.1:3199\/shpe<\/loc>/);
+  assert.match(html, /<meta name="robots" content="noindex, follow"/);
+  assert.doesNotMatch(await (await fetch(`${origin}/sitemap.xml`)).text(), /\/shpe</);
 });
 
 test("shows the convention banner only until the event ends", () => {

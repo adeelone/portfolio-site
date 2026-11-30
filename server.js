@@ -74,7 +74,7 @@ async function renderApp(pathname, origin, preloaded = {}) {
   return template
     .replaceAll("{{TITLE}}", escapeHtml(meta.title))
     .replaceAll("{{DESCRIPTION}}", escapeHtml(meta.description))
-    .replaceAll("{{ROBOTS_META}}", meta.found ? "index, follow" : "noindex, follow")
+    .replaceAll("{{ROBOTS_META}}", meta.found && pathname !== "/shpe" ? "index, follow" : "noindex, follow")
     .replaceAll("{{CANONICAL}}", escapeHtml(canonical))
     .replaceAll("{{SITE_URL}}", escapeHtml(origin))
     .replace("{{OG_TYPE}}", meta.post ? "article" : "website")
@@ -90,7 +90,7 @@ async function sitemap(req) {
   const origin = siteOrigin(req);
   const day = (value) => (value ? String(value).slice(0, 10) : "");
   const entries = [
-    ...["/", "/shpe", "/work", "/jobs", "/education", "/about", "/contact"].map((item) => [item, day(profile.last_updated)]),
+    ...["/", "/work", "/jobs", "/education", "/about", "/contact"].map((item) => [item, day(profile.last_updated)]),
     ...(posts.length ? [["/writing", posts[0].date]] : []),
     ...posts.map((post) => [`/writing/${post.slug}`, post.date]),
     ...publicRepos(projects.repos).filter((project) => project.slug).map((project) => [`/projects/${project.slug}`, day(project.pushed_at)])
