@@ -1,7 +1,7 @@
 FROM node:22-alpine
 WORKDIR /app
 ENV NODE_ENV=production
-COPY --chown=node:node server.js render.js writing.js index.html styles.css polish.css client.js snake.js play.js favicon.svg ./
+COPY --chown=node:node server.js render.js writing.js index.html styles.css client.js snake.js play.js favicon.svg ./
 COPY --chown=node:node data/profile.json data/projects.json ./data/
 COPY --chown=node:node assets/ ./assets/
 COPY --chown=node:node posts/ ./posts/

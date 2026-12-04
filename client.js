@@ -19,6 +19,12 @@ function filterProjects() {
     item.hidden = !match;
     if (match) visible += 1;
   });
+  const early = document.querySelector(".early-list");
+  if (early) {
+    if (query || activeFilter !== "all") early.open = true;
+    early.hidden = !early.querySelector("[data-project]:not([hidden])");
+  }
+  for (const list of document.querySelectorAll(".featured-list, .archive-list")) list.hidden = !list.querySelector("[data-project]:not([hidden])");
   const empty = document.querySelector("#empty-projects");
   if (empty) empty.hidden = visible > 0;
 }

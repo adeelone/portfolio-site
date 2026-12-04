@@ -206,7 +206,7 @@
       "name": "cohortcove",
       "slug": "cohortcove",
       "url": "https://github.com/adeelone/cohortcove",
-      "homepage": "https://adenramirez.dev/projects/cohortcove",
+      "homepage": null,
       "description": "A full-stack campus events platform with verified sign-up, search, RSVPs, waitlists, and moderation.",
       "languages": [
         "Dockerfile",
@@ -331,7 +331,6 @@
       "tech": [
         "Next.js",
         "TypeScript",
-        "Postgres",
         "Server-Sent Events",
         "Zod",
         "Groq",
@@ -417,7 +416,7 @@
       "name": "sentinel",
       "slug": "sentinel",
       "url": "https://github.com/adeelone/sentinel",
-      "homepage": "https://adenramirez.dev/projects/sentinel",
+      "homepage": null,
       "description": "Sentinel is a fraud detection research platform for anonymized credit card transactions, with a training pipeline, a FastAPI scoring service, and a React triage dashboard.",
       "languages": [
         "Makefile",
@@ -634,7 +633,7 @@
       "slug": "gatewatch",
       "url": "https://github.com/adeelone/gatewatch",
       "homepage": null,
-      "description": "A small account-protection platform. It ingests login events, runs five detections written as",
+      "description": "A small account-protection platform that runs five login detections mapped to MITRE ATT&CK and scores them against simulated attacks. All data is simulated.",
       "languages": [
         "Makefile",
         "Python",
@@ -647,10 +646,8 @@
       "topics": [],
       "tech": [
         "Python",
-        "Mako",
-        "HTML",
-        "TypeScript",
-        "CSS"
+        "Redis",
+        "Postgres"
       ],
       "stars": 0,
       "pushed_at": "2026-12-01T04:04:49Z",
@@ -660,7 +657,10 @@
       "is_archived": false,
       "latest_release": null,
       "screenshot": null,
-      "highlights": [],
+      "highlights": [
+        "Built an account-protection platform that ingests login events, runs five detections written as code, and raises alerts tagged with MITRE ATT&CK techniques.",
+        "Graded the rules against labeled attack replays from a simulator I wrote. All data is simulated, and it is not production-grade."
+      ],
       "readme_preview": [
         "# Gatewatch",
         "",

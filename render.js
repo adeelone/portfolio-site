@@ -1,5 +1,16 @@
-const projectArtSlugs = new Set(["cohortcove", "flux-task-board", "dwell-signal", "sentinel", "cardforge", "dominion", "demiurge", "meridian", "weather-compare", "atlas", "reel", "stockpilot", "storygen", "volley", "relay", "myreadlist", "aurora", "compass", "medelite-report-gen", "price-deal-watcher", "chessgen", "leximatch", "simple-chess-game", "miner-eats", "nebula-stat-proto", "shpe-utep-website"]);
-const projectDisplayNames = { "dwell-signal": "DwellSignal", cardforge: "CardForge", stockpilot: "StockPilot", storygen: "StoryGen", "Nebula-STAT Proto": "Nebula-STAT", "MINER-EATS": "Miner Eats", cohortcove: "CohortCove" };
+const projectArtSlugs = new Set(["cohortcove", "flux-task-board", "dwell-signal", "sentinel", "cardforge", "dominion", "demiurge", "meridian", "weather-compare", "atlas", "reel", "stockpilot", "storygen", "volley", "relay", "gatewatch", "myreadlist", "aurora", "compass", "medelite-report-gen", "price-deal-watcher", "chessgen", "leximatch", "simple-chess-game", "miner-eats", "nebula-stat-proto", "shpe-utep-website"]);
+const projectDisplayNames = { gatewatch: "GateWatch", "dwell-signal": "DwellSignal", cardforge: "CardForge", stockpilot: "StockPilot", storygen: "StoryGen", "Nebula-STAT Proto": "Nebula-STAT", "MINER-EATS": "Miner Eats", cohortcove: "CohortCove" };
+
+const featuredSlugs = ["gatewatch", "relay", "cohortcove", "sentinel", "cardforge"];
+const earlySlugs = ["nebula-stat-proto", "shpe-utep-website", "leximatch", "chessgen", "simple-chess-game", "miner-eats"];
+const hiddenSlugs = new Set(["portfolio-site", "adeelone"]);
+const homeSummaries = {
+  gatewatch: "Catches suspicious logins. Five detection rules mapped to MITRE ATT&CK, scored against simulated attacks.",
+  relay: "An async AI job API with retries, rate limiting and signed webhooks.",
+  cohortcove: "A campus events platform. Postgres row locks keep the last seat from being given out twice.",
+  sentinel: "A fraud detection research platform with a scoring API and a triage dashboard."
+};
+const homeTech = { gatewatch: "Python, Redis, Postgres", relay: "Next.js, TypeScript, Zod", cohortcove: "Next.js, Prisma, PostgreSQL", sentinel: "Python, FastAPI, scikit-learn" };
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -42,7 +53,7 @@ function projectHref(project) {
 }
 
 function publicRepos(repos) {
-  return repos.filter((project) => project.slug !== "portfolio-site");
+  return repos.filter((project) => !hiddenSlugs.has(project.slug));
 }
 
 function projectStatus(project) {
@@ -53,85 +64,164 @@ function projectKinds(project) {
   const haystack = [...technologies(project, 30), ...(project.topics || [])].join(" ").toLowerCase();
   const kinds = ["all"];
   if (project.homepage) kinds.push("live");
-  if ((project.highlights || []).length || project.is_pinned) kinds.push("featured");
-  if (/python|fastapi|java|node|sql|redis|docker|backend|api/.test(haystack)) kinds.push("backend");
+  if (featuredSlugs.includes(project.slug)) kinds.push("featured");
+  if (/python|fastapi|java\b|node|sql|redis|docker|backend|api|postgres/.test(haystack)) kinds.push("backend");
   if (/typescript|javascript|react|html|css|next|vite|full.?stack/.test(haystack)) kinds.push("full-stack");
   if (/game|chess|wordle|minimax/.test(`${haystack} ${project.name} ${project.description}`.toLowerCase())) kinds.push("games");
   return kinds;
 }
 
-function projectArt(project, featured = false) {
-  if (projectArtSlugs.has(project.slug)) return `<img class="project-logo" src="/assets/project-${escapeHtml(project.slug)}.png" alt="Custom artwork for ${escapeHtml(displayName(project.name))}" loading="lazy">`;
-  const screenshot = safeExternalUrl(project.screenshot);
-  if (screenshot) return `<img src="${escapeHtml(screenshot)}" alt="Screenshot of ${escapeHtml(displayName(project.name))}" loading="lazy">`;
-  const words = (project.readme_preview || []).filter((line) => line && !line.startsWith("#") && !line.startsWith("[")).slice(0, 4);
-  return `<div class="project-art-fallback ${featured ? "is-featured" : ""}" aria-hidden="true"><span>${escapeHtml(displayName(project.name))}</span><pre>${escapeHtml(plainText(words.join("\n").slice(0, 280) || project.description || "A project still taking shape."))}</pre></div>`;
+function projectArt(project, large = false) {
+  const alt = `Artwork for ${escapeHtml(displayName(project.name))}`;
+  if (projectArtSlugs.has(project.slug)) {
+    const size = large ? 800 : 192;
+    return `<img class="project-logo" src="/assets/art/${escapeHtml(project.slug)}-${size}.webp" alt="${alt}" width="${size}" height="${size}"${large ? "" : ' loading="lazy"'}>`;
+  }
+  return `<div class="project-art-fallback" aria-hidden="true"><span>${escapeHtml(displayName(project.name))}</span></div>`;
 }
 
 function projectActions(project) {
   return `<a class="text-link" href="${projectHref(project)}">Case study <span aria-hidden="true">→</span></a>${project.url ? external(project.url, "Code") : ""}${project.homepage ? external(project.homepage, "Live site") : ""}`;
 }
 
-function projectRow(project, showMedia = true) {
+function projectRow(project, level = 3) {
   const search = [project.name, project.description, ...technologies(project, 20), ...(project.topics || [])].join(" ").toLowerCase();
-  return `<article class="project-row compact${showMedia ? " has-media" : ""}" data-project data-search="${escapeHtml(search)}" data-kinds="${escapeHtml(projectKinds(project).join(" "))}">
-    ${showMedia ? `<a class="project-media" href="${projectHref(project)}" aria-label="Read ${escapeHtml(displayName(project.name))} case study">${projectArt(project)}</a>` : ""}
-    <div class="project-copy-block"><div class="project-heading"><h2><a href="${projectHref(project)}">${escapeHtml(displayName(project.name))}</a></h2><span>${project.pushed_at ? new Date(project.pushed_at).getFullYear() : "Private"} · ${escapeHtml(projectStatus(project))}</span></div>
+  const year = project.pushed_at ? new Date(project.pushed_at).getUTCFullYear() : "Private";
+  return `<article class="project-row" data-project data-search="${escapeHtml(search)}" data-kinds="${escapeHtml(projectKinds(project).join(" "))}">
+    <a class="project-media" href="${projectHref(project)}" tabindex="-1" aria-hidden="true">${projectArt(project)}</a>
+    <div class="project-copy"><div class="project-heading"><h${level}><a href="${projectHref(project)}">${escapeHtml(displayName(project.name))}</a></h${level}><span>${year}, ${escapeHtml(projectStatus(project).toLowerCase())}</span></div>
     <p>${escapeHtml(project.description || "A project, experiment, or learning build from my GitHub archive.")}</p>
-    <div class="tech-line">${technologies(project).map((item) => `<span>${escapeHtml(item)}</span>`).join("")}</div>
+    <p class="tech">${escapeHtml(technologies(project).join(", "))}</p>
     <div class="project-actions">${projectActions(project)}</div></div>
   </article>`;
 }
 
+const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function monthLabel(value) {
+  const [year, month] = value.split("-").map(Number);
+  return `${monthNames[month - 1]} ${year}`;
+}
+
+function whenLabel(role) {
+  if (!role.end) return `${monthLabel(role.start)} to now`;
+  const [startYear] = role.start.split("-");
+  const [endYear] = role.end.split("-");
+  const start = startYear === endYear ? monthLabel(role.start).split(" ")[0] : monthLabel(role.start);
+  return `${start} to ${monthLabel(role.end)}`;
+}
+
+function monthIndex(value) {
+  const [year, month] = value.split("-").map(Number);
+  return (year - 2025) * 12 + month - 1;
+}
+
+function traceRoles(profile) {
+  return [...(profile.experience || []), ...(profile.additional_experience || []), ...(profile.leadership || [])]
+    .filter((role) => role.start)
+    .sort((a, b) => a.start.localeCompare(b.start));
+}
+
+function trace(profile) {
+  const rows = traceRoles(profile).map((role) => {
+    const first = monthIndex(role.start);
+    const from = Math.max(first, 0);
+    const to = Math.min(role.end ? monthIndex(role.end) + 1 : 24, 24);
+    const clipped = first < 0 ? " clipped" : "";
+    return `<li class="trace-row"><div class="trace-label"><strong>${escapeHtml(role.short || role.company)}</strong><span>${escapeHtml(role.title.replace("Associate Software Developer Intern (STEP)", "STEP intern"))}, ${escapeHtml(whenLabel(role))}${role.technical ? '<span class="sr-only">, technical role</span>' : ""}</span></div><svg class="trace-bar${role.technical ? " technical" : ""}${clipped}" viewBox="0 0 24 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="${from}" y="0" width="${Math.max(to - from, 0)}" height="1"/></svg></li>`;
+  }).join("");
+  return `<section class="trace" aria-labelledby="trace-title"><h2 id="trace-title">Two years, as a trace</h2><p>Each bar is a role. <span class="key technical" aria-hidden="true"></span>Orange bars are technical work. <span class="key" aria-hidden="true"></span>The others are not.</p><div class="trace-axis" aria-hidden="true"><div><span>2025</span><span>2026</span></div></div><ol>${rows}</ol><p class="trace-more"><a href="/jobs">Read about each job</a></p></section>`;
+}
+
+function portrait(profile, width, height, eager = true) {
+  return `<picture><source srcset="/assets/aden-ramirez.webp" type="image/webp"><img src="${escapeHtml(profile.hero_image.replace(/^assets/, "/assets"))}" alt="Aden Ramirez" width="${width}" height="${height}"${eager ? ' fetchpriority="high"' : ""}></picture>`;
+}
+
 function homePage(profile, repos) {
   const projects = publicRepos(repos);
-  const preferred = ["relay", "cohortcove", "sentinel", "meridian", "cardforge"];
-  const selected = preferred.map((slug) => projects.find((project) => project.slug === slug)).filter(Boolean).slice(0, 3);
+  const selected = featuredSlugs.slice(0, 4).map((slug) => projects.find((project) => project.slug === slug)).filter(Boolean);
   const google = profile.experience.find((role) => /google/i.test(role.company));
+  const education = profile.education;
   return `${eventBanner(profile)}<section class="hero">
-    <div class="hero-copy"><h1>Aden<br>Ramirez</h1><p class="hero-role">Software engineer, CS junior at UTEP, and former Google STEP intern.</p><p class="hero-line">I build careful software for real people.</p><p class="hero-now">${escapeHtml(profile.subtitle)}</p><div class="hero-actions"><a class="button" href="/work">See my work <span aria-hidden="true">→</span></a><a class="text-link" href="mailto:${escapeHtml(profile.email)}">Say hello</a></div><p class="hero-actions hero-connect">Connect: <a class="text-link" href="${escapeHtml(profile.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn</a><a class="text-link" href="${escapeHtml(profile.github)}" target="_blank" rel="noopener noreferrer">GitHub</a><a class="text-link" href="${escapeHtml(profile.phone_href)}">${escapeHtml(profile.phone)}</a><a class="text-link" href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a><a class="text-link" href="/assets/Aden_Ramirez_Resume.pdf" download="Aden_Ramirez_Resume.pdf">Resume (PDF)</a></p></div>
-    <figure class="portrait"><img src="${escapeHtml(profile.hero_image.replace(/^assets/, "/assets"))}" alt="Professional headshot of Aden Ramirez"><figcaption>Curious. Pragmatic. Detail-oriented. Human.</figcaption></figure>
+    <div class="hero-copy"><h1>${escapeHtml(profile.name)}</h1><p class="hero-lead">${escapeHtml(profile.title)}</p><p class="hero-now">${escapeHtml(profile.subtitle)}</p>${profile.affiliations ? `<p class="affiliations">${escapeHtml(profile.affiliations)}</p>` : ""}<p class="hero-actions"><a class="button" href="/assets/Aden_Ramirez_Resume.pdf" download="Aden_Ramirez_Resume.pdf">Download resume</a><a class="button secondary" href="/work">See my work</a></p></div>
+    <div class="hero-photo">${portrait(profile, 240, 300)}</div>
   </section>
-  <section class="selected-work section-rule"><div class="section-intro"><h2>A few things I've built.</h2><p>Recent systems and products where the interesting work lives in the details.</p></div>${selected.map((project) => projectRow(project)).join("")}<a class="button secondary" href="/work">Browse all ${projects.length} projects</a></section>
-  <section class="proof section-rule"><div><h2>Software should hold up after the demo.</h2><p>I care about readable systems, useful interfaces, and the rollout work between “it runs” and “it is ready.”</p><p>Before and alongside engineering, I have also worked in education, customer support, retail, and food service. Every one of those jobs shaped how I communicate and show up for a team.</p></div><div class="proof-story"><span>${escapeHtml(google?.dates || "May–Aug 2025")}</span><h3>${escapeHtml(google?.title || "Associate Software Developer Intern (STEP)")}</h3><p>${escapeHtml(google?.company || "Google")} · ${escapeHtml(google?.context || "Google Cloud")}</p><ul>${(google?.bullets || []).slice(0, 2).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul><a class="text-link" href="/jobs">See every job <span aria-hidden="true">→</span></a></div></section>
-  <section class="about-strip section-rule"><div><h2>About me.</h2>${profile.affiliations ? `<p class="affiliations">${escapeHtml(profile.affiliations)}</p>` : ""}${profile.about.slice(0, 2).map((item) => `<p>${escapeHtml(item)}</p>`).join("")}<a class="text-link" href="/about">More about me <span aria-hidden="true">→</span></a></div><blockquote>“The best part of engineering is turning a messy problem into something another person can trust.”</blockquote></section>
-  <section class="contact-callout"><h2>Let's build something meaningful.</h2><p>I'm recruiting for Summer 2027 software engineering internships and co-ops, and I'm open to relocating anywhere.</p><div><a class="button" href="/contact">Contact me <span aria-hidden="true">→</span></a><a class="text-link direct-email" href="mailto:${escapeHtml(profile.email)}">Email directly</a><a class="text-link" href="${escapeHtml(profile.phone_href)}">Call or text ${escapeHtml(profile.phone)}</a></div></section>`;
+  ${trace(profile)}
+  <section class="selected-work" aria-labelledby="selected-title"><h2 id="selected-title">Selected work</h2>${selected.map((project) => `<article><h3><a href="${projectHref(project)}">${escapeHtml(displayName(project.name))}</a></h3><p>${escapeHtml(homeSummaries[project.slug] || project.description)}</p><span>${escapeHtml(homeTech[project.slug] || technologies(project, 3).join(", "))}</span></article>`).join("")}<p><a href="/work">See all ${projects.length} projects</a></p></section>
+  <div class="two-up"><section><h2>Google, 2025</h2><p>${escapeHtml(google?.title || "")}, ${escapeHtml(google?.context || "Google Cloud.")}</p><p>Cut p50 latency 30% and raised throughput 15% on a policy compilation pipeline.</p></section><section><h2>UTEP, class of 2028</h2><p>B.S. Computer Science, minors in ${escapeHtml(education.minor)}. GPA ${escapeHtml(education.gpa.replace(/\s*\/.*/, ""))}. 2025 HSF Scholar.</p><p><a href="/about">More about me</a></p></section></div>
+  <section class="contact-callout"><h2>Recruiting for Summer 2027</h2><p>Software engineering internships, plus fall and spring co-ops. Open to relocating anywhere.</p><p class="link-line"><a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a><a href="${escapeHtml(profile.phone_href)}">${escapeHtml(profile.phone)}</a><a href="${escapeHtml(profile.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="${escapeHtml(profile.github)}" target="_blank" rel="noopener noreferrer">GitHub</a></p></section>`;
 }
 
 function workPage(repos) {
   const projects = publicRepos(repos);
-  const featuredOrder = ["relay", "cohortcove", "sentinel", "meridian", "cardforge"];
-  const featured = featuredOrder.map((slug) => projects.find((project) => project.slug === slug)).filter(Boolean);
-  const archive = projects.filter((project) => !featured.includes(project));
-  return `<header class="page-lead"><h1>Work</h1><p>Projects, experiments, and systems I've built while learning how software holds up in the real world.</p></header>
+  const pick = (slugs) => slugs.map((slug) => projects.find((project) => project.slug === slug)).filter(Boolean);
+  const featured = pick(featuredSlugs);
+  const early = pick(earlySlugs);
+  const archive = projects.filter((project) => !featured.includes(project) && !early.includes(project));
+  return `<header class="page-lead"><h1>Work</h1><p>Featured projects first, then everything else.</p></header>
     <section class="project-tools" aria-label="Project filters"><div class="filters" role="group" aria-label="Filter projects">${["all", "featured", "live", "backend", "full-stack", "games"].map((filter) => `<button type="button" data-filter="${filter}" class="${filter === "all" ? "active" : ""}">${filter === "full-stack" ? "Full-stack" : filter[0].toUpperCase() + filter.slice(1)}</button>`).join("")}</div><label class="search"><span class="sr-only">Search projects</span><input type="search" id="project-search" placeholder="Search projects" autocomplete="off"></label></section>
-    <div id="project-list" class="project-list"><div class="featured-list">${featured.map((project) => projectRow(project)).join("")}</div><div class="archive-list">${archive.map((project) => projectRow(project)).join("")}</div></div><p id="empty-projects" class="empty" hidden>No projects match that search yet.</p>`;
+    <div id="project-list"><section class="featured-list" aria-labelledby="featured-title"><h2 id="featured-title">Featured</h2>${featured.map((project) => projectRow(project)).join("")}</section><section class="archive-list" aria-labelledby="archive-title"><h2 id="archive-title">More projects</h2>${archive.map((project) => projectRow(project)).join("")}</section>${early.length ? `<details class="early-list"><summary>Early and class projects (${early.length})</summary>${early.map((project) => projectRow(project)).join("")}</details>` : ""}</div><p id="empty-projects" class="empty" hidden>No projects match that search yet.</p>`;
 }
 
 function jobsPage(profile) {
-  const rank = { "UTEP University Library": 0, "MinerSpark at UTEP": 1, "The Cornerstone Project": 2, "Premiere Pet Sitters of Paso Del Norte": 3, "Boys & Girls Clubs of America": 4, "Education at Work x Intuit": 5, "Best Buy": 6, Google: 7, "Peter Piper Pizza": 8 };
-  const jobs = [...profile.experience, ...(profile.additional_experience || [])].sort((a, b) => (rank[a.company] ?? 99) - (rank[b.company] ?? 99));
-  const technicalCompanies = new Set(["Google", "UTEP University Library", "MinerSpark at UTEP", "Education at Work x Intuit", "Boys & Girls Clubs of America"]);
-  const technicalJobs = jobs.filter((role) => technicalCompanies.has(role.company));
-  const generalJobs = jobs.filter((role) => !technicalCompanies.has(role.company));
-  const kind = (role) => /Google/i.test(role.company) ? "Software engineering" : /Library/i.test(role.company) ? "Web development and data" : /MinerSpark/i.test(role.company) ? "Research and prototyping" : /Cornerstone/i.test(role.company) ? "Civic engagement and outreach" : /Pet Sitters/i.test(role.company) ? "Client service and care" : /Education at Work|Intuit/i.test(role.company) ? "Customer and product support" : /Boys & Girls/i.test(role.company) ? "Education and youth programs" : /Best Buy/i.test(role.company) ? "Retail and sales" : "Food service and operations";
-  const renderRole = (role, index) => `<article><div class="timeline-meta"><span>${escapeHtml(role.dates)}</span><span>${escapeHtml(role.location || "El Paso, TX")}</span><span class="job-number">${String(index + 1).padStart(2, "0")}</span></div><div><p class="company">${escapeHtml(role.company)}</p><h2>${escapeHtml(role.title)}</h2><p class="job-kind">${escapeHtml(kind(role))}</p><p>${escapeHtml(role.context)}</p>${role.bullets?.length ? `<ul>${role.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}<div class="tech-line">${(role.tags || []).map((item) => `<span>${escapeHtml(item)}</span>`).join("")}</div></div></article>`;
-  const renderGroup = (title, copy, roles, open = false) => `<details class="job-group"${open ? " open" : ""}><summary><span><strong>${escapeHtml(title)}</strong><small>${escapeHtml(copy)}</small></span><span class="job-group-count">${roles.length} ${roles.length === 1 ? "role" : "roles"}</span></summary><section class="timeline jobs-timeline">${roles.map(renderRole).join("")}</section></details>`;
-  return `<header class="page-lead jobs-lead"><div><h1>Jobs</h1><p>Every paid role, separated by the kind of work.</p></div><aside><strong>${jobs.length} roles</strong><span>Technical experience first, with the rest one click away.</span></aside></header><section class="jobs-note"><p>I am proud of the full path. Each job taught me something different about reliability, patience, communication, customers, or the people depending on the work.</p></section><div class="jobs-toolbar"><p id="jobs-view-description">Grouped by relevance</p><button type="button" id="jobs-view-toggle" aria-pressed="false" aria-describedby="jobs-view-description">Merge chronologically</button></div><section class="job-groups" aria-label="Work experience groups">${renderGroup("Technical experience", "Google, the UTEP Library, MinerSpark, TurboTax, and Boys & Girls Clubs.", technicalJobs, true)}${renderGroup("General experience", "Community, client service, retail, and operations.", generalJobs)}</section><section class="timeline jobs-timeline jobs-chronological" aria-label="All work experience in chronological order" hidden>${jobs.map(renderRole).join("")}</section><section class="education section-rule"><h2>Education alongside work</h2><div><p><strong>${escapeHtml(profile.education.degree)}</strong></p><p>${escapeHtml(profile.education.school)}</p><p>${escapeHtml(profile.education.graduation)} · GPA ${escapeHtml(profile.education.gpa)}</p><a class="text-link" href="/education">See education details <span aria-hidden="true">→</span></a></div></section>`;
+  const jobs = [...profile.experience, ...(profile.additional_experience || [])];
+  const rank = ["Google", "UTEP University Library", "Boys & Girls Clubs of El Paso", "Education at Work x Intuit", "Premiere Pet Sitters of Paso Del Norte", "The Cornerstone Project", "Best Buy", "Peter Piper Pizza"];
+  const position = (role) => (rank.indexOf(role.company) + 1) || 99;
+  const technicalCompanies = new Set(["Google", "UTEP University Library", "Boys & Girls Clubs of El Paso", "Education at Work x Intuit"]);
+  const ranked = [...jobs].sort((a, b) => position(a) - position(b));
+  const technicalJobs = ranked.filter((role) => technicalCompanies.has(role.company));
+  const generalJobs = ranked.filter((role) => !technicalCompanies.has(role.company));
+  const chronological = [...jobs].sort((a, b) => b.start.localeCompare(a.start));
+  const renderRole = (role) => `<article${role.company === "Google" ? ' class="role-lead"' : ""}><div class="timeline-meta"><span>${escapeHtml(role.dates)}</span><span>${escapeHtml(role.location || "El Paso, TX")}</span></div><div><h2>${escapeHtml(role.company)}</h2><p class="role-title">${escapeHtml(role.title)}</p><p>${escapeHtml(role.context)}</p>${role.bullets?.length ? `<ul>${role.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}${role.tags?.length ? `<p class="tech">${escapeHtml(role.tags.join(", "))}</p>` : ""}</div></article>`;
+  const renderGroup = (title, copy, roles, open = false) => `<details class="job-group"${open ? " open" : ""}><summary><span><strong>${escapeHtml(title)}</strong><small>${escapeHtml(copy)}</small></span><span class="job-group-count">${roles.length} ${roles.length === 1 ? "role" : "roles"}</span></summary><section class="timeline">${roles.map(renderRole).join("")}</section></details>`;
+  return `<header class="page-lead"><h1>Jobs</h1><p>Google first, then the rest of the technical work. Every job taught me something about reliability, patience, and the people depending on me.</p></header><div class="jobs-toolbar"><p id="jobs-view-description">Grouped by relevance</p><button type="button" id="jobs-view-toggle" aria-pressed="false" aria-describedby="jobs-view-description">Merge chronologically</button></div><section class="job-groups" aria-label="Work experience groups">${renderGroup("Technical experience", "Google, the UTEP Library, Boys & Girls Clubs, and TurboTax.", technicalJobs, true)}${renderGroup("General experience", "Community, client service, retail, and food service.", generalJobs)}</section><section class="timeline jobs-chronological" aria-label="All work experience in chronological order" hidden>${chronological.map(renderRole).join("")}</section><p class="page-end">Campus and research roles, including MinerSpark, are on the <a href="/about">About page</a>. Degree and coursework are on <a href="/education">Education</a>.</p>`;
 }
 
 function educationPage(profile) {
   const education = profile.education;
-  return `<header class="page-lead education-lead"><div><p class="company">Education</p><h1>UTEP</h1><p>Computer science, mathematics, and the systems work I am building toward.</p></div><aside><span>${escapeHtml(education.graduation)}</span><strong>${escapeHtml(education.gpa)} GPA</strong></aside></header>
-  <section class="education-overview"><div><p class="company">${escapeHtml(education.college)}</p><h2>${escapeHtml(education.degree)}</h2><p>Minor in ${escapeHtml(education.minor)} at ${escapeHtml(education.school)}.</p></div><dl><div><dt>Progress</dt><dd>${escapeHtml(education.earned_hours)}</dd></div><div><dt>Standing</dt><dd>${escapeHtml(education.standing || "")}</dd></div><div><dt>Honors</dt><dd>${education.honors.map(escapeHtml).join(" · ")}</dd></div><div><dt>Location</dt><dd>El Paso, Texas</dd></div></dl></section>
-  <section class="coursework section-rule"><div><p class="company">Completed foundation</p><h2>Coursework</h2></div><div class="course-grid">${education.coursework.map((course) => `<span>${escapeHtml(course)}</span>`).join("")}</div></section>
-  <section class="coursework current-courses section-rule"><div><p class="company">Fall 2026</p><h2>In progress</h2></div><div class="course-grid">${education.in_progress.map((course) => `<span>${escapeHtml(course)}</span>`).join("")}</div></section>
-  ${(education.recognition || []).length ? `<section class="recognition section-rule"><div class="section-intro"><h2>Honors and programs</h2><p>Selective programs, scholarships, and cohorts I've been part of.</p></div><div class="timeline">${education.recognition.map((item) => `<article><div class="timeline-meta"><span>${escapeHtml(item.date)}</span></div><div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.detail)}</p></div></article>`).join("")}</div></section>` : ""}
-  <section class="education-note"><h2>What I am working toward</h2><p>My coursework is moving deeper into operating systems, databases, parallel computing, programming languages, and probability. I use projects outside class to connect that foundation to real APIs, product interfaces, testing, deployment, and machine learning systems.</p><a class="button secondary" href="/work">See the work</a></section>`;
+  const courses = (title, note, list) => list?.length ? `<section class="coursework"><div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(note)}</p></div><ul class="course-list">${list.map((course) => `<li>${escapeHtml(course)}</li>`).join("")}</ul></section>` : "";
+  return `<header class="page-lead"><h1>Education</h1><p>${escapeHtml(education.degree)} at ${escapeHtml(education.school)}. ${escapeHtml(education.graduation)}.</p></header>
+  <dl class="facts-row"><div><dt>GPA</dt><dd>${escapeHtml(education.gpa)}</dd></div><div><dt>Minors</dt><dd>${escapeHtml(education.minor)}</dd></div><div><dt>Progress</dt><dd>${escapeHtml(education.earned_hours)}</dd></div><div><dt>College</dt><dd>${escapeHtml(education.college)}</dd></div><div><dt>Honors</dt><dd>${education.honors.map(escapeHtml).join("<br>")}</dd></div></dl>
+  ${courses(education.next_term, "Registered", education.next_courses)}
+  ${courses(education.current_term, "This term", education.in_progress)}
+  ${courses("Completed", "Earlier coursework", education.coursework)}
+  ${(education.recognition || []).length ? `<section class="recognition"><h2>Honors and programs</h2><div class="timeline">${education.recognition.map((item) => `<article><div class="timeline-meta"><span>${escapeHtml(item.date)}</span></div><div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.detail)}</p></div></article>`).join("")}</div></section>` : ""}
+  <p class="page-end">I use projects outside class to connect that coursework to real APIs, testing, deployment, and machine learning systems. <a href="/work">See the work</a>.</p>`;
+}
+
+const profileLinkNames = [[/github\.com/, "GitHub"], [/linkedin\.com/, "LinkedIn"], [/orcid\.org/, "ORCID"], [/scholar\.google/, "Google Scholar"], [/instagram\.com/, "Instagram"], [/handshake\.com/, "Handshake"], [/extern\.com/, "Extern"]];
+
+function profileLinks(profile) {
+  return [profile.linkedin, profile.github, ...(profile.same_as || []), profile.handshake].filter(Boolean)
+    .map((url) => [(profileLinkNames.find(([pattern]) => pattern.test(url)) || [null, url])[1], url]);
 }
 
 function aboutPage(profile) {
-  return `<header class="page-lead about-lead"><h1>About</h1><p>I'm Aden, a computer science student who likes the reliability work in engineering as much as the first build.</p>${profile.bio_third_person ? `<p class="bio-third-person">${escapeHtml(profile.bio_third_person)}</p>` : ""}${profile.affiliations ? `<p class="affiliations">${escapeHtml(profile.affiliations)}</p>` : ""}</header><section class="about-layout"><figure><img src="${escapeHtml(profile.hero_image.replace(/^assets/, "/assets"))}" alt="Professional headshot of Aden Ramirez"><figcaption>Aden Ramirez, computer science student and software engineer.</figcaption></figure><div class="prose">${profile.about.map((item) => `<p>${escapeHtml(item)}</p>`).join("")}<h2>How I work</h2>${profile.focus_areas.map((item) => `<section><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.copy)}</p></section>`).join("")}</div></section>${(profile.leadership || []).length ? `<section class="leadership section-rule"><div class="section-intro"><h2>Leadership and involvement</h2><p>Where I spend time on campus outside of class and work.</p></div><div class="timeline">${profile.leadership.map((item) => `<article><div class="timeline-meta"><span>${escapeHtml(item.dates)}</span></div><div><p class="company">${escapeHtml(item.company)}</p><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.context)}</p></div></article>`).join("")}</div></section>` : ""}${(profile.skills || []).length ? `<section class="skills section-rule"><div class="section-intro"><h2>Toolkit</h2><p>What I reach for, matched to what is actually in my code.</p></div>${profile.skills.map((group) => `<div class="coursework"><div><p class="company">${escapeHtml(group.group)}</p></div><div class="course-grid">${group.items.map((item) => `<span>${escapeHtml(item)}</span>`).join("")}</div></div>`).join("")}</section>` : ""}<section class="personal-note section-rule"><h2>Outside the editor</h2><div><p>${escapeHtml(profile.current_status || "")}</p><p>I still volunteer as a tutor at the Boys & Girls Club, played golf from elementary school through high school with The First Tee of Greater El Paso, and fly my drone when I get the chance. This site is deliberately a little quieter than most developer portfolios. The work should do the talking.</p></div></section>`;
+  const education = profile.education;
+  const current = profile.experience.filter((role) => !role.end);
+  const past = [...profile.experience, ...(profile.additional_experience || [])].filter((role) => role.end).sort((a, b) => b.start.localeCompare(a.start));
+  const leading = (profile.leadership || []).filter((item) => !/^Past/.test(item.dates));
+  const roleRow = (role) => `<li><span>${escapeHtml(role.start ? whenLabel(role) : role.dates)}</span><div><strong>${escapeHtml(role.company)}</strong>, ${escapeHtml(role.title)}</div></li>`;
+  const involvement = (item) => `<li><span>${escapeHtml(item.dates.replace(" - Present", " to now"))}</span><div><strong>${escapeHtml(item.company)}</strong>, ${escapeHtml(item.title)}<p>${escapeHtml(item.context)}</p></div></li>`;
+  const facts = [
+    ["Full name", escapeHtml((profile.alternate_name || [])[0] || profile.name)],
+    ["Based in", "El Paso, Texas"],
+    ["School", "The University of Texas at El Paso"],
+    ["Degree", `${escapeHtml(education.degree)}, ${escapeHtml(education.graduation.replace(/^E/, "e"))}`],
+    ["Minors", escapeHtml(education.minor)],
+    ["GPA", escapeHtml(education.gpa)],
+    ["Profiles", profileLinks(profile).map(([label, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="me noopener noreferrer">${escapeHtml(label)}</a>`).join("")]
+  ];
+  return `<div class="record"><header class="record-head"><h1>${escapeHtml(profile.name)}</h1><p class="bio-third-person">${escapeHtml(profile.bio_third_person || profile.title)}</p>${profile.bio_availability ? `<p class="record-availability">${escapeHtml(profile.bio_availability)}</p>` : ""}${profile.affiliations ? `<p class="affiliations">${escapeHtml(profile.affiliations)}</p>` : ""}</header>
+  <aside class="record-facts" aria-label="Facts about Aden Ramirez">${portrait(profile, 320, 400)}<dl>${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl></aside>
+  <div class="record-body">
+    <section><h2>Current roles</h2><ul class="record-list">${current.filter((role) => role.technical).map(roleRow).join("")}${leading.map(involvement).join("")}${current.filter((role) => !role.technical).map(roleRow).join("")}</ul></section>
+    <section><h2>Education</h2><p>${escapeHtml(education.degree)}, ${escapeHtml(education.school)}, ${escapeHtml(education.graduation.replace(/^E/, "e"))}. <a href="/education">Courses and details</a>.</p></section>
+    <section><h2>Past roles</h2><ul class="record-list">${past.map(roleRow).join("")}${(profile.leadership || []).filter((item) => /^Past/.test(item.dates)).map(involvement).join("")}</ul></section>
+    <section><h2>Awards and programs</h2><ul class="record-list">${(education.recognition || []).map((item) => `<li><span>${escapeHtml(item.date)}</span><div><strong>${escapeHtml(item.title)}</strong></div></li>`).join("")}<li><span>2024 to 2025</span><div><strong>Dean's List</strong>, Fall 2024, Spring 2025 and Fall 2025</div></li></ul></section>
+    <section><h2>In my own words</h2>${profile.about.map((item) => `<p>${escapeHtml(item)}</p>`).join("")}</section>
+    ${(profile.skills || []).length ? `<section><h2>Toolkit</h2><dl class="toolkit">${profile.skills.map((group) => `<div><dt>${escapeHtml(group.group)}</dt><dd>${group.items.map(escapeHtml).join(", ")}</dd></div>`).join("")}</dl></section>` : ""}
+  </div></div>`;
 }
 
 function contactPage(profile) {
@@ -147,12 +237,11 @@ function eventBanner(profile, now = new Date()) {
 }
 
 function shpePage(profile, repos) {
-  const event = profile.event || { short_name: "SHPE 2026", place: "Indianapolis" };
   const google = profile.experience.find((role) => /google/i.test(role.company));
-  const projects = ["relay", "cohortcove", "sentinel"].map((slug) => repos.find((project) => project.slug === slug)).filter(Boolean);
-  const subject = encodeURIComponent(`Great meeting you at ${event.short_name}`);
+  const projects = ["gatewatch", "relay", "cohortcove", "sentinel"].map((slug) => repos.find((project) => project.slug === slug)).filter(Boolean);
+  const subject = encodeURIComponent("Great meeting you");
   const facts = [
-    ["Seeking", "Summer 2027 SWE internship or co-op"],
+    ["Recruiting for", "Summer 2027 internships, plus fall and spring co-ops"],
     ["Graduating", profile.education.graduation.replace(/^Expected\s+/, "")],
     ["GPA", profile.education.gpa],
     ["Based in", "El Paso, TX · open to relocating"]
@@ -162,12 +251,12 @@ function shpePage(profile, repos) {
     `<strong>Leadership.</strong> Research Technical Specialist in SHPE's MinerSpark program, ColorStack Technical Officer, and GDG on Campus mentor at UTEP. First-generation college student.`,
     `<strong>Recognition.</strong> 2025 Hispanic Scholarship Fund Scholar, Dean's List three semesters, Aspen Ideas: Rising Generations.`
   ];
-  return `<header class="card-hero"><img src="${escapeHtml(profile.hero_image.replace(/^assets/, "/assets"))}" alt="Professional headshot of Aden Ramirez" width="112" height="140"><div><p class="eyebrow">${escapeHtml(event.short_name)} · ${escapeHtml(event.place)}</p><h1>Aden Ramirez</h1><p class="card-role">Computer science junior at UTEP and former Google STEP intern. I build backend systems, full-stack products, and practical AI tools.</p></div></header>
+  return `<header class="card-hero"><img src="${escapeHtml(profile.hero_image.replace(/^assets/, "/assets"))}" alt="Professional headshot of Aden Ramirez" width="112" height="140"><div><h1>Aden Ramirez</h1><p class="card-role">${escapeHtml(profile.title)}</p></div></header>
   <dl class="card-facts">${facts.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
   <div class="card-actions"><a class="button" href="/assets/Aden_Ramirez_Resume.pdf" download="Aden_Ramirez_Resume.pdf">Download resume <span aria-hidden="true">↓</span></a><a class="button card-save" href="/contact.vcf" download="Aden-Ramirez.vcf">Save my contact <span aria-hidden="true">+</span></a></div>
   <nav class="card-links" aria-label="Contact Aden"><a href="${escapeHtml(profile.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:${escapeHtml(profile.email)}?subject=${subject}">Email</a><a href="${escapeHtml(profile.phone_href.replace(/^tel:/, "sms:"))}">Text</a><a href="${escapeHtml(profile.phone_href)}">Call</a></nav>
   <section class="card-proof"><h2>The short version</h2><ul>${proof.map((item) => `<li>${item}</li>`).join("")}</ul></section>
-  <section class="card-projects"><h2>Recent work</h2>${projects.map((project) => `<article><h3><a href="${projectHref(project)}">${escapeHtml(displayName(project.name))}</a></h3><span>${escapeHtml(technologies(project, 4).join(" · "))}</span><p>${escapeHtml(plainText(project.description || ""))}</p><div class="card-project-links"><a class="text-link" href="${projectHref(project)}">Case study <span aria-hidden="true">→</span></a>${project.url ? external(project.url, "Code") : ""}</div></article>`).join("")}</section>
+  <section class="card-projects"><h2>Recent work</h2>${projects.map((project) => `<article><h3><a href="${projectHref(project)}">${escapeHtml(displayName(project.name))}</a></h3><span>${escapeHtml(technologies(project, 4).join(", "))}</span><p>${escapeHtml(plainText(project.description || ""))}</p><div class="card-project-links"><a class="text-link" href="${projectHref(project)}">Case study <span aria-hidden="true">→</span></a>${project.url ? external(project.url, "Code") : ""}</div></article>`).join("")}</section>
   <p class="card-more"><a class="text-link" href="/">See the full portfolio <span aria-hidden="true">→</span></a><span>${escapeHtml(profile.email)} · ${escapeHtml(profile.phone)}</span></p>`;
 }
 
@@ -180,7 +269,7 @@ function writingPage(posts) {
 }
 
 function postPage(post, profile) {
-  return `<nav class="breadcrumb post-back" aria-label="Breadcrumb"><a href="/writing"><span aria-hidden="true">←</span> Writing</a></nav><article class="post"><header class="post-header"><h1>${escapeHtml(post.title)}</h1><p><time datetime="${escapeHtml(post.date)}">${escapeHtml(postDate(post.date))}</time> · ${post.readingMinutes} min read · ${escapeHtml(profile.name)}</p></header><div class="post-body">${post.html}</div><footer class="post-footer"><p>I'm a computer science junior at UTEP and a former Google STEP intern, looking for Summer 2027 software engineering internships.</p><p><a class="text-link" href="/contact">Get in touch <span aria-hidden="true">→</span></a> <a class="text-link" href="/writing">More writing <span aria-hidden="true">→</span></a></p></footer></article>`;
+  return `<nav class="breadcrumb post-back" aria-label="Breadcrumb"><a href="/writing"><span aria-hidden="true">←</span> Writing</a></nav><article class="post"><header class="post-header"><h1>${escapeHtml(post.title)}</h1><p><time datetime="${escapeHtml(post.date)}">${escapeHtml(postDate(post.date))}</time> · ${post.readingMinutes} min read · ${escapeHtml(profile.name)}</p></header><div class="post-body">${post.html}</div><footer class="post-footer"><p>I'm a computer science student at UTEP and a former Google STEP intern, recruiting for Summer 2027 software engineering internships.</p><p><a class="text-link" href="/contact">Get in touch <span aria-hidden="true">→</span></a> <a class="text-link" href="/writing">More writing <span aria-hidden="true">→</span></a></p></footer></article>`;
 }
 
 function narrative(project) {
@@ -199,7 +288,7 @@ function narrative(project) {
 function projectPage(project, repos) {
   const story = narrative(project);
   const related = publicRepos(repos).filter((item) => item.slug !== project.slug).slice(0, 3);
-  return `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/work">Work</a><span>/</span><span aria-current="page">${escapeHtml(displayName(project.name))}</span></nav><header class="case-hero"><div><h1>${escapeHtml(displayName(project.name))}</h1><p>${escapeHtml(project.description || story.built)}</p><div class="project-actions">${project.url ? external(project.url, "View code") : ""}${project.homepage ? external(project.homepage, "Live site") : ""}<a class="text-link" href="/work">Back to all work <span aria-hidden="true">←</span></a></div></div><dl><div><dt>Status</dt><dd>${escapeHtml(projectStatus(project))}</dd></div><div><dt>Updated</dt><dd>${escapeHtml(formatDate(project.pushed_at))}</dd></div><div><dt>Tools</dt><dd>${escapeHtml(technologies(project).join(", ") || "See repository")}</dd></div></dl></header><div class="case-visual">${projectArt(project, true)}</div><section class="case-layout"><div class="case-story"><section><h2>The problem</h2><p>${escapeHtml(story.problem)}</p></section><section><h2>What I built</h2><p>${escapeHtml(story.built)}</p></section><section><h2>How it works</h2><ul>${story.works.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section><section><h2>Tradeoffs and limits</h2><p>${escapeHtml(story.limits)}</p></section><section><h2>What I learned</h2><p>${escapeHtml(story.learned)}</p></section></div><aside><h2>Project details</h2><h3>Technologies</h3><p>${escapeHtml(technologies(project, 12).join(", ") || "See repository")}</p><h3>Links</h3>${project.url ? external(project.url, "Source code") : "<p>Private repository</p>"}${project.homepage ? external(project.homepage, "Live project") : ""}<h3>Repository notes</h3><p>${project.latest_release ? `Latest release: ${escapeHtml(project.latest_release)}.` : "No public release is listed."}</p></aside></section><section class="related section-rule"><h2>Keep exploring</h2>${related.map((item) => `<a href="${projectHref(item)}"><strong>${escapeHtml(displayName(item.name))}</strong><span>${escapeHtml(item.description || "View project")}</span></a>`).join("")}</section>`;
+  return `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/work">Work</a><span>/</span><span aria-current="page">${escapeHtml(displayName(project.name))}</span></nav><header class="case-hero"><div><h1>${escapeHtml(displayName(project.name))}</h1><p>${escapeHtml(project.description || story.built)}</p><div class="project-actions">${project.url ? external(project.url, "View code") : ""}${project.homepage ? external(project.homepage, "Live site") : ""}<a class="text-link" href="/work">Back to all work <span aria-hidden="true">←</span></a></div></div><dl><div><dt>Status</dt><dd>${escapeHtml(projectStatus(project))}</dd></div><div><dt>Updated</dt><dd>${escapeHtml(formatDate(project.pushed_at))}</dd></div><div><dt>Tools</dt><dd>${escapeHtml(technologies(project).join(", ") || "See repository")}</dd></div></dl></header><div class="case-visual">${projectArt(project, true)}</div><section class="case-layout"><div class="case-story"><section><h2>The problem</h2><p>${escapeHtml(story.problem)}</p></section><section><h2>What I built</h2><p>${escapeHtml(story.built)}</p></section><section><h2>How it works</h2><ul>${story.works.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section><section><h2>Tradeoffs and limits</h2><p>${escapeHtml(story.limits)}</p></section><section><h2>What I learned</h2><p>${escapeHtml(story.learned)}</p></section></div><aside><h2>Project details</h2><h3>Technologies</h3><p>${escapeHtml(technologies(project, 12).join(", ") || "See repository")}</p><h3>Links</h3>${project.url ? external(project.url, "Source code") : "<p>Private repository</p>"}${project.homepage ? external(project.homepage, "Live project") : ""}<h3>Repository notes</h3><p>${project.latest_release ? `Latest release: ${escapeHtml(project.latest_release)}.` : "No public release is listed."}</p></aside></section><section class="related"><h2>Keep exploring</h2>${related.map((item) => `<a href="${projectHref(item)}"><strong>${escapeHtml(displayName(item.name))}</strong><span>${escapeHtml(item.description || "View project")}</span></a>`).join("")}</section>`;
 }
 
 function playPage() {
@@ -247,15 +336,16 @@ function renderPage(pathname, profile, repos, posts = []) {
 }
 
 function metaForPath(pathname, repos, posts = []) {
+  const oneLine = "Computer science student at the University of Texas at El Paso and former Google STEP intern, building backend systems with a growing focus on security.";
   const routes = {
-    "/": ["Aden Ramirez | Software Engineer, UTEP CS, ex-Google STEP", "Aden Ramirez, a UTEP computer science junior and former Google STEP intern, builds backend systems and practical AI. Seeking Summer 2027 SWE internships."],
+    "/": ["Aden Ramirez | UTEP CS student, former Google STEP intern", `${oneLine} Recruiting for Summer 2027 software engineering internships.`],
     "/work": ["Work | Aden Ramirez", "Projects, experiments, and systems built by Aden Ramirez."],
     "/jobs": ["Jobs | Aden Ramirez", "The complete employment history of Aden Ramirez, including engineering, education, service, sales, and customer-support work."],
     "/experience": ["Jobs | Aden Ramirez", "The complete employment history of Aden Ramirez, including engineering, education, service, sales, and customer-support work."],
     "/education": ["Education | Aden Ramirez", "Aden Ramirez's computer science education at UTEP, including mathematics, coursework, honors, selective programs, and current studies."],
-    "/about": ["About | Aden Ramirez", "About Aden Ramirez, a UTEP computer science student and software engineer in El Paso: background, leadership, and toolkit."],
+    "/about": ["About Aden Ramirez | UTEP CS student, former Google STEP intern", `Aden Ramirez is a ${oneLine.charAt(0).toLowerCase()}${oneLine.slice(1)} Recruiting for Summer 2027 software engineering internships.`],
     "/contact": ["Contact | Aden Ramirez", "Contact Aden Ramirez about software engineering internships, technical work, projects, referrals, and collaboration."],
-    "/shpe": ["SHPE 2026 Quick Card | Aden Ramirez", "Aden Ramirez at the SHPE 2026 National Convention: UTEP CS junior and former Google STEP intern seeking Summer 2027 SWE internships. Resume, contact card, and recent work in one place."],
+    "/shpe": ["Quick card | Aden Ramirez", "Resume, contact card, and recent work for Aden Ramirez, recruiting for Summer 2027 software engineering internships."],
     "/play": ["Play | Aden Ramirez", "A small, dependency-free Snake game built into Aden Ramirez's portfolio. Arrow keys or touch controls; best score saved locally."]
   };
   if (routes[pathname]) return { title: routes[pathname][0], description: routes[pathname][1], found: true };
@@ -270,25 +360,31 @@ function metaForPath(pathname, repos, posts = []) {
 }
 
 function structuredDataForPath(pathname, origin, profile, meta) {
+  const [givenName, ...familyName] = profile.name.split(" ");
   const person = {
     "@type": "Person",
     "@id": `${origin}/#aden-ramirez`,
     name: profile.name,
+    givenName,
+    familyName: familyName.join(" "),
     alternateName: profile.alternate_name || undefined,
-    url: `${origin}/`,
-    image: `${origin}/assets/aden-headshot.jpg`,
-    email: `mailto:${profile.email}`,
-    jobTitle: "Software Engineer and Computer Science Student",
     description: profile.title,
+    url: `${origin}/about`,
+    image: `${origin}/assets/aden-ramirez.jpg`,
+    email: `mailto:${profile.email}`,
+    jobTitle: "Library Web and Data Intern",
+    worksFor: { "@type": "Organization", name: "UTEP University Library" },
     affiliation: { "@type": "CollegeOrUniversity", name: profile.education.school },
     address: { "@type": "PostalAddress", addressLocality: "El Paso", addressRegion: "TX", addressCountry: "US" },
     memberOf: ["Society of Hispanic Professional Engineers (SHPE)", "ColorStack", "Google Developer Groups on Campus"].map((name) => ({ "@type": "Organization", name })),
-    knowsAbout: ["Backend engineering", "Distributed systems", "Full-stack development", "Machine learning", ...(profile.skills?.[0]?.items || []).slice(0, 6)],
-    sameAs: [...new Set([profile.github, profile.linkedin, profile.handshake, ...(profile.same_as || [])].filter(Boolean))]
+    award: profile.education.honors,
+    knowsAbout: (profile.skills?.[0]?.items || []).slice(0, 6),
+    // Extern and Handshake stay visible links, but are left out here until their details match the site.
+    sameAs: [...new Set([profile.github, profile.linkedin, ...(profile.same_as || [])].filter((url) => url && !/extern\.com/.test(url)))]
   };
   const website = { "@type": "WebSite", "@id": `${origin}/#website`, name: profile.name, url: `${origin}/`, publisher: { "@id": person["@id"] } };
   const page = {
-    "@type": meta.post ? "BlogPosting" : meta.blog ? "Blog" : meta.project ? "SoftwareSourceCode" : ["/", "/about"].includes(pathname) ? "ProfilePage" : pathname === "/work" ? "CollectionPage" : "WebPage",
+    "@type": meta.post ? "BlogPosting" : meta.blog ? "Blog" : meta.project ? "SoftwareSourceCode" : pathname === "/about" ? "ProfilePage" : pathname === "/work" ? "CollectionPage" : "WebPage",
     "@id": `${origin}${pathname === "/" ? "/" : pathname}#page`,
     url: `${origin}${pathname === "/" ? "/" : pathname}`,
     name: meta.title,
@@ -296,6 +392,8 @@ function structuredDataForPath(pathname, origin, profile, meta) {
     author: { "@id": person["@id"] }
   };
   if (profile.last_updated && ["ProfilePage", "CollectionPage"].includes(page["@type"])) page.dateModified = /^\d{4}-\d{2}-\d{2}$/.test(profile.last_updated) ? `${profile.last_updated}T00:00:00-07:00` : profile.last_updated;
+  if (pathname === "/") page.about = { "@id": person["@id"] };
+  if (page["@type"] === "ProfilePage") page.dateCreated = "2026-08-09T00:00:00-06:00";
   if (meta.project) {
     page.codeRepository = meta.project.url || undefined;
     page.programmingLanguage = technologies(meta.project, 12);
@@ -311,7 +409,9 @@ function llmsTxt(origin, profile, repos, posts = []) {
   return [
     `# ${profile.name}`,
     "",
-    `> ${profile.title} ${profile.subtitle}`,
+    `> ${profile.title}`,
+    "",
+    profile.subtitle,
     "",
     `Canonical site: ${origin}`,
     `Email: ${profile.email}`,
@@ -321,7 +421,7 @@ function llmsTxt(origin, profile, repos, posts = []) {
     "",
     "## Education",
     "",
-    `- ${profile.education.degree}, minor in ${profile.education.minor}, ${profile.education.school} (${profile.education.graduation}). GPA ${profile.education.gpa}.`,
+    `- ${profile.education.degree}, minors in ${profile.education.minor}, ${profile.education.school} (${profile.education.graduation}). GPA ${profile.education.gpa}.`,
     ...profile.education.honors.map((honor) => `- ${honor}`),
     "",
     "## Experience and leadership",
@@ -339,7 +439,7 @@ function llmsTxt(origin, profile, repos, posts = []) {
     `- ${origin}/work: every project`,
     `- ${origin}/jobs: complete work history`,
     `- ${origin}/education: degree progress, coursework, honors`,
-    `- ${origin}/about: background, leadership, and skills`,
+    `- ${origin}/about: who Aden is, roles, education, awards, and official profiles`,
     `- ${origin}/contact: contact details`,
     `- ${origin}/assets/Aden_Ramirez_Resume.pdf: software engineering resume`,
     `- ${origin}/sitemap.xml: every public page`,
