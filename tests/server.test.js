@@ -24,8 +24,8 @@ test("serves the app and project routes with route-specific metadata", async () 
   const home = await fetch(`${origin}/`);
   assert.equal(home.status, 200);
   const homeHtml = await home.text();
-  assert.match(homeHtml, /Aden Ramirez \| Software Engineer/);
-  assert.match(homeHtml, /<main[^>]*>[\s\S]*<h1>Aden<br>Ramirez<\/h1>/);
+  assert.match(homeHtml, /Aden Ramirez \| UTEP CS student/);
+  assert.match(homeHtml, /<main[^>]*>[\s\S]*<h1>Aden Ramirez<\/h1>/);
   assert.doesNotMatch(homeHtml, /Loading the work/);
   assert.equal((homeHtml.match(/<h1[ >]/g) || []).length, 1);
   const project = await fetch(`${origin}/projects/sentinel`);
@@ -45,7 +45,7 @@ test("serves the app and project routes with route-specific metadata", async () 
   assert.match(jobsHtml, /Technical experience/);
   assert.match(jobsHtml, /General experience/);
   assert.match(jobsHtml, /id="jobs-view-toggle"[^>]+>Merge chronologically/);
-  assert.match(jobsHtml, /class="timeline jobs-timeline jobs-chronological"[^>]+hidden/);
+  assert.match(jobsHtml, /class="timeline jobs-chronological"[^>]+hidden/);
   const education = await fetch(`${origin}/education`);
   assert.equal(education.status, 200);
   assert.match(await education.text(), /Education \| Aden Ramirez/);
@@ -138,7 +138,7 @@ test("serves the professional headshot as an explicit public asset", async () =>
 test("serves artwork for every curated project and both resume versions", async () => {
   const projectData = await (await fetch(`${origin}/api/projects`)).json();
   const currentSlugs = new Set(projectData.repos.map((project) => project.slug));
-  const artworkPaths = [...projectArtSlugs].filter((slug) => currentSlugs.has(slug)).map((slug) => `/assets/project-${slug}.png`);
+  const artworkPaths = [...projectArtSlugs].filter((slug) => currentSlugs.has(slug)).map((slug) => `/assets/art/${slug}-800.webp`);
   for (const pathname of [
     ...artworkPaths,
     "/assets/resume-technical-preview.png",
@@ -146,8 +146,11 @@ test("serves artwork for every curated project and both resume versions", async 
   ]) {
     const response = await fetch(`${origin}${pathname}`);
     assert.equal(response.status, 200, pathname);
-    assert.equal(response.headers.get("content-type"), "image/png");
-    assert.ok((await response.arrayBuffer()).byteLength > 100000, pathname);
+    const isArt = pathname.endsWith(".webp");
+    assert.equal(response.headers.get("content-type"), isArt ? "image/webp" : "image/png");
+    const bytes = (await response.arrayBuffer()).byteLength;
+    assert.ok(bytes > (isArt ? 3000 : 100000), pathname);
+    if (isArt) assert.ok(bytes < 100000, `${pathname} should stay small`);
   }
   for (const pathname of ["/assets/Aden_Ramirez_Resume.pdf", "/assets/Aden_Ramirez_Resume_General.pdf"]) {
     const response = await fetch(`${origin}${pathname}`);
@@ -221,11 +224,11 @@ test("serves a phone-first convention card with one-tap actions", async () => {
   const response = await fetch(`${origin}/shpe`);
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /<title>SHPE 2026 Quick Card \| Aden Ramirez<\/title>/);
+  assert.match(html, /<title>Quick card \| Aden Ramirez<\/title>/);
   assert.match(html, /href="\/assets\/Aden_Ramirez_Resume\.pdf" download/);
   assert.match(html, /href="\/contact\.vcf" download/);
   assert.match(html, /href="https:\/\/www\.linkedin\.com\/in\/aden-ramirez-cs\/"/);
-  assert.match(html, /href="mailto:adeemra@gmail\.com\?subject=Great%20meeting%20you%20at%20SHPE%202026"/);
+  assert.match(html, /href="mailto:adeemra@gmail\.com\?subject=Great%20meeting%20you"/);
   assert.match(html, /href="sms:\+19152407882"/);
   assert.match(html, /href="tel:\+19152407882"/);
   for (const slug of ["relay", "cohortcove", "sentinel"]) assert.match(html, new RegExp(`href="/projects/${slug}"`));
@@ -312,11 +315,17 @@ test("hides /writing entirely until a post is published", async () => {
 
 test("home page targets the name keyword and Person schema", async () => {
   const html = await (await fetch(`${origin}/`)).text();
-  assert.match(html, /<title>Aden Ramirez \| Software Engineer, UTEP CS, ex-Google STEP<\/title>/);
+  assert.match(html, /<title>Aden Ramirez \| UTEP CS student, former Google STEP intern<\/title>/);
+  assert.match(html, /Recruiting for Summer 2027/);
   const data = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>([^<]+)<\/script>/)[1]);
   const types = data["@graph"].map((node) => node["@type"]);
-  assert.deepEqual(types, ["Person", "WebSite", "ProfilePage"]);
-  assert.equal(data["@graph"][2].mainEntity["@id"], data["@graph"][0]["@id"]);
+  assert.deepEqual(types, ["Person", "WebSite", "WebPage"]);
+  assert.equal(data["@graph"][2].about["@id"], data["@graph"][0]["@id"]);
+  const aboutHtml = await (await fetch(`${origin}/about`)).text();
+  const about = JSON.parse(aboutHtml.match(/<script type="application\/ld\+json"[^>]*>([^<]+)<\/script>/)[1])["@graph"];
+  assert.equal(about[2]["@type"], "ProfilePage");
+  assert.equal(about[2].mainEntity["@id"], about[0]["@id"]);
+  assert.ok(about[2].dateCreated && about[2].dateModified);
   assert.ok(data["@graph"][0].sameAs.includes("https://www.linkedin.com/in/aden-ramirez-cs/"));
   assert.doesNotMatch(html, /google-site-verification/, "no empty verification tag");
   const image = await fetch(`${origin}/assets/og-image.jpg`);

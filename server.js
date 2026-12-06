@@ -12,7 +12,6 @@ const projectsPath = path.join(rootDir, "data", "projects.json");
 const postsDir = process.env.POSTS_DIR ? path.resolve(process.env.POSTS_DIR) : path.join(rootDir, "posts");
 const publicFiles = new Map([
   ["/styles.css", path.join(rootDir, "styles.css")],
-  ["/polish.css", path.join(rootDir, "polish.css")],
   ["/client.js", path.join(rootDir, "client.js")],
   ["/snake.js", path.join(rootDir, "snake.js")],
   ["/play.js", path.join(rootDir, "play.js")],
@@ -20,16 +19,16 @@ const publicFiles = new Map([
   ["/assets/aden-headshot.jpg", path.join(rootDir, "assets", "aden-headshot.jpg")],
   ["/assets/apple-touch-icon.png", path.join(rootDir, "assets", "apple-touch-icon.png")],
   ["/assets/og-image.jpg", path.join(rootDir, "assets", "og-image.jpg")],
-  ["/assets/project-sentinel.png", path.join(rootDir, "assets", "project-sentinel.png")],
-  ["/assets/project-cardforge.png", path.join(rootDir, "assets", "project-cardforge.png")],
-  ["/assets/project-dominion.png", path.join(rootDir, "assets", "project-dominion.png")],
+  ["/assets/aden-ramirez.jpg", path.join(rootDir, "assets", "aden-ramirez.jpg")],
+  ["/assets/aden-ramirez.webp", path.join(rootDir, "assets", "aden-ramirez.webp")],
   ["/assets/resume-technical-preview.png", path.join(rootDir, "assets", "resume-technical-preview.png")],
   ["/assets/resume-general-preview.png", path.join(rootDir, "assets", "resume-general-preview.png")],
   ["/assets/Aden_Ramirez_Resume.pdf", path.join(rootDir, "assets", "Aden_Ramirez_Resume.pdf")],
   ["/assets/Aden_Ramirez_Resume_General.pdf", path.join(rootDir, "assets", "Aden_Ramirez_Resume_General.pdf")]
 ]);
-for (const slug of projectArtSlugs) publicFiles.set(`/assets/project-${slug}.png`, path.join(rootDir, "assets", `project-${slug}.png`));
-const mimeTypes = { ".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".jpg": "image/jpeg", ".png": "image/png", ".pdf": "application/pdf" };
+for (const slug of projectArtSlugs) for (const size of [192, 800]) publicFiles.set(`/assets/art/${slug}-${size}.webp`, path.join(rootDir, "assets", "art", `${slug}-${size}.webp`));
+for (const font of ["ibm-plex-sans-latin-400-normal", "ibm-plex-sans-latin-600-normal", "ibm-plex-sans-condensed-latin-700-normal", "source-serif-4-latin-400-normal", "source-serif-4-latin-700-normal", "source-sans-3-latin-400-normal", "source-sans-3-latin-700-normal"]) publicFiles.set(`/assets/fonts/${font}.woff2`, path.join(rootDir, "assets", "fonts", `${font}.woff2`));
+const mimeTypes = { ".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".pdf": "application/pdf" };
 
 function securityHeaders(type, cache = "no-cache") {
   const headers = {

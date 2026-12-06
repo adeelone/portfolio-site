@@ -3,7 +3,6 @@
     "tech": [
       "Next.js",
       "TypeScript",
-      "Postgres",
       "Server-Sent Events",
       "Zod",
       "Groq",
@@ -21,7 +20,8 @@
       "Redis",
       "Docker"
     ],
-    "description": "Sentinel is a fraud detection research platform for anonymized credit card transactions, with a training pipeline, a FastAPI scoring service, and a React triage dashboard."
+    "description": "Sentinel is a fraud detection research platform for anonymized credit card transactions, with a training pipeline, a FastAPI scoring service, and a React triage dashboard.",
+    "homepage": null
   },
   "meridian": {
     "tech": [
@@ -113,6 +113,15 @@
       "Vitest",
       "Playwright"
     ],
-    "description": "A full-stack campus events platform with verified sign-up, search, RSVPs, waitlists, and moderation."
+    "description": "A full-stack campus events platform with verified sign-up, search, RSVPs, waitlists, and moderation.",
+    "homepage": null
+  },
+  "gatewatch": {
+    "tech": [
+      "Python",
+      "Redis",
+      "Postgres"
+    ],
+    "description": "A small account-protection platform that runs five login detections mapped to MITRE ATT&CK and scores them against simulated attacks. All data is simulated."
   }
 }
