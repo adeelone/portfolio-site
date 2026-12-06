@@ -379,8 +379,8 @@ function structuredDataForPath(pathname, origin, profile, meta) {
     memberOf: ["Society of Hispanic Professional Engineers (SHPE)", "ColorStack", "Google Developer Groups on Campus"].map((name) => ({ "@type": "Organization", name })),
     award: profile.education.honors,
     knowsAbout: (profile.skills?.[0]?.items || []).slice(0, 6),
-    // Extern and Handshake stay visible links, but are left out here until their details match the site.
-    sameAs: [...new Set([profile.github, profile.linkedin, ...(profile.same_as || [])].filter((url) => url && !/extern\.com/.test(url)))]
+    // Handshake stays a visible link only. Extern is included and will be updated this week.
+    sameAs: [...new Set([profile.github, profile.linkedin, ...(profile.same_as || [])].filter(Boolean))]
   };
   const website = { "@type": "WebSite", "@id": `${origin}/#website`, name: profile.name, url: `${origin}/`, publisher: { "@id": person["@id"] } };
   const page = {
